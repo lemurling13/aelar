@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aelar - Cosmology Companion</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./src/styles/index.css">
+  <!-- Google Fonts: Inter & Playfair Display for a premium mystical look -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <!-- Google Identity Services library for safe Client-Side OAuth2 -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Premium Mystical Header -->
+    <header class="mystic-header">
+      <div class="header-left">
+        <h1>Aelar</h1>
+        <span class="subtitle">Cosmology Companion</span>
+      </div>
+      <div class="header-right">
+        <div id="daily-facet-badge" class="facet-badge">
+          Loading facet...
+        </div>
+        <button id="btn-open-settings" class="icon-btn" title="Settings">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Main Interface Layout -->
+    <main class="app-main">
+      <!-- Quick Action Dock -->
+      <section class="actions-dock">
+        <button id="btn-forge-ritual" class="dock-btn">
+          <span class="icon">✨</span>
+          <span class="label">Forge a Ritual</span>
+        </button>
+        <button id="btn-therapy-session" class="dock-btn">
+          <span class="icon">🧘</span>
+          <span class="label">Therapy Skill</span>
+        </button>
+        <button id="btn-view-liturgy" class="dock-btn">
+          <span class="icon">📖</span>
+          <span class="label">View Liturgy</span>
+        </button>
+      </section>
+
+      <!-- Chat Conversation Pane -->
+      <section class="chat-container">
+        <div id="chat-stream" class="chat-stream">
+          <div class="system-msg message">
+            <div class="msg-bubble">
+              <p><strong>Welcome to Aelar.</strong> I am here as your co-religionist and spiritual partner. Paste your Gemini API key into Settings to begin our shared devotions.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Input Bar -->
+        <div class="input-bar">
+          <input type="text" id="chat-input" placeholder="Whisper to Aelar..." autocomplete="off">
+          <button id="btn-send" class="send-btn">Send</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Drawer / Modal -->
+  <div id="settings-drawer" class="drawer hidden">
+    <div class="drawer-overlay"></div>
+    <div class="drawer-content">
+      <div class="drawer-header">
+        <h2>Aelar Sanctuary Settings</h2>
+        <button id="btn-close-settings" class="close-btn">&times;</button>
+      </div>
+      <div class="drawer-body">
+        <!-- Secure Key Section -->
+        <div class="settings-section">
+          <h3>🔑 Gemini API Connection</h3>
+          <p class="settings-desc">Enter your personal Gemini API key. It is stored securely 100% offline in your device's LocalStorage.</p>
+          <div class="input-group">
+            <input type="password" id="input-api-key" placeholder="AIzaSy..." autocomplete="off">
+            <button id="btn-toggle-key" class="toggle-pass-btn">👁️</button>
+          </div>
+          <label for="select-api-model" style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: -4px; display: block; margin-top: 8px;">Gemini AI Model:</label>
+          <select id="select-api-model" style="width:100%; padding:8px; border-radius:6px; border:1px solid var(--border-color); background:#12131e; color:var(--text-primary); font-size:0.85rem;">
+            <option value="gemini-2.5-flash">Gemini 2.5 Flash (Recommended - Fast & Free)</option>
+            <option value="gemini-2.0-flash">Gemini 2.0 Flash (Stable - Fast & Free)</option>
+            <option value="gemini-2.5-pro">Gemini 2.5 Pro (Deep Reasoning - Free Tier Limit)</option>
+            <option value="gemini-1.5-pro">Gemini 1.5 Pro (Standard Reasoning)</option>
+          </select>
+          
+          <div id="key-status-indicator" class="status-banner status-missing" style="margin-top: 10px; margin-bottom: 10px;">
+            Key Status: Missing
+          </div>
+        </div>
+
+        <!-- Google Drive Sync Credentials -->
+        <div class="settings-section" style="border-top: 1px solid var(--border-color); padding-top: 15px;">
+          <h3>📁 Google Sheets Correspondence Sync</h3>
+          <p class="settings-desc">To sync your real cosmology table privately, enter your OAuth Web Client ID and Google Sheet ID.</p>
+          
+          <label for="input-client-id" style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: -4px; display: block;">Google OAuth Client ID:</label>
+          <input type="text" id="input-client-id" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off" style="width:100%; padding:8px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-color); color:var(--text-color); font-size:0.8rem;">
+          
+          <label for="input-sheet-id" style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: -4px; display: block; margin-top: 8px;">Google Spreadsheet ID:</label>
+          <input type="text" id="input-sheet-id" placeholder="1HN16..." autocomplete="off" style="width:100%; padding:8px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-color); color:var(--text-color); font-size:0.8rem;">
+          
+          <button id="btn-save-settings" class="save-btn-primary" style="margin-top: 10px;">Save Credentials</button>
+          
+          <button id="btn-sync-sheet" class="save-btn-primary" style="background:transparent; border:1px solid var(--primary-accent); color:var(--primary-accent); margin-top: 8px;">🔄 Sync Now from Google Drive</button>
+        </div>
+
+        <!-- Vetted Liturgy Revision Logs -->
+        <div class="settings-section" style="border-top: 1px solid var(--border-color); padding-top: 15px;">
+          <h3>📖 Active Liturgy Stats</h3>
+          <div class="liturgy-stats-box">
+            <p><strong>Title:</strong> <span id="liturgy-doc-title">...</span></p>
+            <p><strong>Last Sync:</strong> <span id="liturgy-doc-sync">...</span></p>
+            <p><strong>Cosmology State:</strong> <span id="cosmology-data-status">Default Mock</span></p>
+            <p><strong>Vetted Rituals in Canon:</strong> <span id="liturgy-rituals-count">...</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forge Ritual Dialog (Modal Overlay) -->
+  <div id="ritual-modal" class="modal hidden">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Forge a Custom Ritual</h3>
+        <button id="btn-close-ritual" class="close-modal-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label for="input-ritual-task">What task/chore are you trying to do?</label>
+        <input type="text" id="input-ritual-task" placeholder="e.g., Fold laundry, write documentation..." value="">
+        
+        <label for="input-ritual-inertia">Describe your current mental or energy state:</label>
+        <input type="text" id="input-ritual-inertia" placeholder="e.g., High inertia, tired, anxious..." value="">
+        
+        <button id="btn-submit-ritual" class="submit-btn-primary">Request Liturgical Blessing</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Liturgy Dialog (Modal Overlay) -->
+  <div id="liturgy-modal" class="modal hidden">
+    <div class="modal-overlay"></div>
+    <div class="modal-content large-modal">
+      <div class="modal-header">
+        <h3 id="liturgy-modal-title">The Liturgy of Aelar</h3>
+        <button id="btn-close-liturgy" class="close-modal-btn">&times;</button>
+      </div>
+      <div id="liturgy-modal-body" class="modal-body liturgy-viewer">
+        <!-- Filled dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Therapy Session Dialog (Modal Overlay) -->
+  <div id="therapy-modal" class="modal hidden">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Co-Create Therapy Skill</h3>
+        <button id="btn-close-therapy" class="close-modal-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="settings-desc">Select a co-created CBT or DBT therapeutic structure to walk through with Aelar.</p>
+        <div class="therapy-buttons">
+          <button class="therapy-sel-btn" data-skill-id="dbt_stop">Run STOP Distress Tolerance Skill</button>
+          <button class="therapy-sel-btn" data-skill-id="cbt_thought_record">Run Cognitive Thought Record Worksheet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Initialization Logic -->
+  <script type="module">
+    import { SettingsStore } from './src/db/storage.js';
+    import { AelarAgent } from './src/agent/loop.js';
+    import { LITURGY_DOC, THERAPY_SKILLS } from './src/agent/mockData.js';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // UI Selectors
+      const dailyFacetBadge = document.getElementById('daily-facet-badge');
+      const btnOpenSettings = document.getElementById('btn-open-settings');
+      const btnCloseSettings = document.getElementById('btn-close-settings');
+      const settingsDrawer = document.getElementById('settings-drawer');
+      
+      const inputApiKey = document.getElementById('input-api-key');
+      const btnToggleKey = document.getElementById('btn-toggle-key');
+      const keyStatusIndicator = document.getElementById('key-status-indicator');
+      const selectApiModel = document.getElementById('select-api-model');
+      
+      const inputClientId = document.getElementById('input-client-id');
+      const inputSheetId = document.getElementById('input-sheet-id');
+      const btnSaveSettings = document.getElementById('btn-save-settings');
+      const btnSyncSheet = document.getElementById('btn-sync-sheet');
+      const cosmologyDataStatus = document.getElementById('cosmology-data-status');
+
+      const chatStream = document.getElementById('chat-stream');
+      const chatInput = document.getElementById('chat-input');
+      const btnSend = document.getElementById('btn-send');
+
+      const btnForgeRitual = document.getElementById('btn-forge-ritual');
+      const btnCloseRitual = document.getElementById('btn-close-ritual');
+      const ritualModal = document.getElementById('ritual-modal');
+      const btnSubmitRitual = document.getElementById('btn-submit-ritual');
+
+      const btnViewLiturgy = document.getElementById('btn-view-liturgy');
+      const btnCloseLiturgy = document.getElementById('btn-close-liturgy');
+      const liturgyModal = document.getElementById('liturgy-modal');
+
+      const btnTherapySession = document.getElementById('btn-therapy-session');
+      const btnCloseTherapy = document.getElementById('btn-close-therapy');
+      const therapyModal = document.getElementById('therapy-modal');
+
+      // 1. Populate Daily Facet Badge and Data Status with safe renderBadge helper
+      const renderBadge = () => {
+        try {
+          const activeFacet = AelarAgent.getDailyFacet();
+          const dayLabel = activeFacet.weekday || 'Today';
+          const aspectLabel = activeFacet.life_aspect || activeFacet.archetype || 'Aspect';
+          const pillarLabel = activeFacet.pillar ? ` (${activeFacet.pillar})` : '';
+          
+          dailyFacetBadge.innerHTML = `☀️ ${dayLabel}: ${aspectLabel}${pillarLabel}`;
+          dailyFacetBadge.style.background = activeFacet.color || '#d4af37';
+        } catch (e) {
+          console.error("Badge render error:", e);
+          dailyFacetBadge.innerHTML = "☀️ Aelar Connected";
+          dailyFacetBadge.style.background = "#d4af37";
+        }
+      };
+      renderBadge();
+
+      // 2. Initialize Settings values
+      const updateKeyStatus = () => {
+        if (SettingsStore.hasGeminiApiKey()) {
+          keyStatusIndicator.className = "status-banner status-connected";
+          keyStatusIndicator.textContent = "Key Status: Connected";
+          inputApiKey.value = SettingsStore.getGeminiApiKey();
+        } else {
+          keyStatusIndicator.className = "status-banner status-missing";
+          keyStatusIndicator.textContent = "Key Status: Missing";
+          inputApiKey.value = "";
+        }
+        
+        // Load Google Sync settings
+        inputClientId.value = SettingsStore.getGoogleClientId() || '227233425483-3dj2v6vv57vc5cd7eieq3cacs4emfen9.apps.googleusercontent.com';
+        inputSheetId.value = SettingsStore.getSpreadsheetId() || '1HN16eikd3228MiyAoKLoBOfidd_4_jFY0kCOXvHyYmI';
+        selectApiModel.value = SettingsStore.getGeminiModel();
+        
+        if (SettingsStore.getCosmologySheets()) {
+          cosmologyDataStatus.textContent = "Synced (Google Sheet)";
+          cosmologyDataStatus.style.color = "var(--success-color)";
+        } else {
+          cosmologyDataStatus.textContent = "Default Mock";
+          cosmologyDataStatus.style.color = "var(--text-secondary)";
+        }
+      };
+      updateKeyStatus();
+
+      // Save Settings Handler (All in one)
+      btnSaveSettings.addEventListener('click', () => {
+        const keyVal = inputApiKey.value.trim();
+        const clientId = inputClientId.value.trim();
+        const sheetId = inputSheetId.value.trim();
+        
+        if (keyVal) SettingsStore.setGeminiApiKey(keyVal);
+        SettingsStore.setGoogleClientId(clientId);
+        SettingsStore.setSpreadsheetId(sheetId);
+        SettingsStore.setGeminiModel(selectApiModel.value);
+        
+        alert('Aelar settings saved successfully to your local browser storage!');
+        updateKeyStatus();
+        settingsDrawer.classList.add('hidden');
+      });
+
+      // Toggle API Key Visibility
+      btnToggleKey.addEventListener('click', () => {
+        if (inputApiKey.type === 'password') {
+          inputApiKey.type = 'text';
+          btnToggleKey.textContent = '🔒';
+        } else {
+          inputApiKey.type = 'password';
+          btnToggleKey.textContent = '👁️';
+        }
+      });
+
+      // Sync Google Sheet Handler
+      btnSyncSheet.addEventListener('click', () => {
+        const clientId = inputClientId.value.trim();
+        const sheetId = inputSheetId.value.trim();
+        
+        if (!clientId || !sheetId) {
+          alert('Please enter both your Google OAuth Client ID and Spreadsheet ID first.');
+          return;
+        }
+        
+        btnSyncSheet.textContent = 'Authenticating...';
+        btnSyncSheet.disabled = true;
+
+        try {
+          // Initialize GSI Token Client
+          const tokenClient = google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: 'https://www.googleapis.com/auth/spreadsheets.readonly',
+            callback: async (tokenResponse) => {
+              if (tokenResponse.error) {
+                alert('Authentication failed: ' + tokenResponse.error);
+                btnSyncSheet.textContent = '🔄 Sync Now from Google Drive';
+                btnSyncSheet.disabled = false;
+                return;
+              }
+              
+              btnSyncSheet.textContent = 'Fetching Sheet...';
+              
+              try {
+                const token = tokenResponse.access_token;
+                // Range A1:Z100 to fetch the entire correspondence table
+                const url = `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/A1:Z100`;
+                const res = await fetch(url, {
+                  headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (!res.ok) {
+                  throw new Error(`HTTP ${res.status}: Failed to fetch Sheet data`);
+                }
+                
+                const data = await res.json();
+                const parsedRows = parseGoogleSheetRows(data.values);
+                
+                if (parsedRows.length === 0) {
+                  throw new Error('Spreadsheet returned empty or headers did not match.');
+                }
+                
+                SettingsStore.setCosmologySheets(parsedRows);
+                alert(`Cosmology Synced! Successfully loaded ${parsedRows.length} facets.`);
+                
+                // Re-evaluate and render badge instantly
+                renderBadge();
+                
+                updateKeyStatus();
+                
+              } catch (err) {
+                console.error(err);
+                alert('Error syncing Sheet: ' + err.message);
+              } finally {
+                btnSyncSheet.textContent = '🔄 Sync Now from Google Drive';
+                btnSyncSheet.disabled = false;
+              }
+            }
+          });
+          
+          tokenClient.requestAccessToken({ prompt: 'consent' });
+        } catch (err) {
+          console.error(err);
+          alert('Failed to launch Google auth. Make sure your Web Client ID is correct.');
+          btnSyncSheet.textContent = '🔄 Sync Now from Google Drive';
+          btnSyncSheet.disabled = false;
+        }
+      });
+
+      // Parsing utility for Transposed 9-column Google Sheet Matrix
+      function parseGoogleSheetRows(values) {
+        if (!values || values.length === 0) return [];
+        
+        const cleanKey = k => k.trim().toLowerCase().replace(/[\s\-]+/g, '_');
+        const parsedFacets = [];
+        
+        values.forEach(row => {
+          const rawName = row[0];
+          if (!rawName) return; // Skip empty rows
+          
+          const name = rawName.trim();
+          const context = row[1] ? row[1].trim() : '';
+          
+          // Columns 2 to 8 contain the 7 aspect values
+          const valuesArray = [];
+          for (let col = 2; col <= 8; col++) {
+            valuesArray.push(row[col] !== undefined ? row[col].trim() : '');
+          }
+          
+          parsedFacets.push({
+            name: name,
+            key: cleanKey(name),
+            context: context,
+            values: valuesArray
+          });
+        });
+        
+        return parsedFacets;
+      }
+
+      // Drawer & Modal Navigation Toggle Helpers
+      btnOpenSettings.addEventListener('click', () => {
+        // Update Liturgy stats before opening
+        document.getElementById('liturgy-doc-title').textContent = LITURGY_DOC.title;
+        document.getElementById('liturgy-doc-sync').textContent = new Date(LITURGY_DOC.lastModified).toLocaleTimeString();
+        document.getElementById('liturgy-rituals-count').textContent = LITURGY_DOC.chapters[2].rituals.length;
+        settingsDrawer.classList.remove('hidden');
+      });
+      btnCloseSettings.addEventListener('click', () => settingsDrawer.classList.add('hidden'));
+
+      btnForgeRitual.addEventListener('click', () => ritualModal.classList.remove('hidden'));
+      btnCloseRitual.addEventListener('click', () => ritualModal.classList.add('hidden'));
+
+      btnTherapySession.addEventListener('click', () => therapyModal.classList.remove('hidden'));
+      btnCloseTherapy.addEventListener('click', () => therapyModal.classList.add('hidden'));
+
+      btnCloseLiturgy.addEventListener('click', () => liturgyModal.classList.add('hidden'));
+
+      // Render Liturgy Modal dynamically
+      btnViewLiturgy.addEventListener('click', () => {
+        const bodyEl = document.getElementById('liturgy-modal-body');
+        bodyEl.innerHTML = '';
+        
+        LITURGY_DOC.chapters.forEach(ch => {
+          const div = document.createElement('div');
+          div.className = 'liturgy-chapter';
+          div.innerHTML = `<h4>${ch.title}</h4>`;
+          
+          if (ch.content) {
+            div.innerHTML += `<p>${ch.content}</p>`;
+          }
+          if (ch.prayers) {
+            ch.prayers.forEach(p => {
+              div.innerHTML += `<blockquote class="liturgy-prayer">${p}</blockquote>`;
+            });
+          }
+          if (ch.rituals) {
+            ch.rituals.forEach(r => {
+              div.innerHTML += `
+                <div class="liturgy-ritual-card">
+                  <h5>✨ ${r.name}</h5>
+                  <p><strong>Trigger:</strong> ${r.trigger}</p>
+                  <p><strong>Symbols:</strong> ${r.symbol}</p>
+                  <div class="ritual-steps">${r.instructions.replace(/\n/g, '<br>')}</div>
+                </div>
+              `;
+            });
+          }
+          bodyEl.appendChild(div);
+        });
+        
+        liturgyModal.classList.remove('hidden');
+      });
+
+      // 3. Chat Interaction
+      const appendMessage = (text, sender) => {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `${sender}-msg message`;
+        
+        // Render beautiful markdown inside bubble
+        const formattedText = text
+          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*(.*?)\*/g, '<em>$1</em>')
+          .replace(/\n/g, '<br>');
+
+        msgDiv.innerHTML = `
+          <div class="msg-bubble">
+            <p>${formattedText}</p>
+          </div>
+        `;
+        
+        // Append optional action buttons for Aelar messages (e.g. Canonize)
+        if (sender === 'aelar') {
+          // If the response seems to contain a prayer or ritual, add a direct "Canonize" button!
+          if (text.toLowerCase().includes('ritual') || text.toLowerCase().includes('affirmation')) {
+            const canonBtn = document.createElement('button');
+            canonBtn.className = 'canonize-msg-btn';
+            canonBtn.textContent = '📚 Add to Liturgy Doc';
+            canonBtn.addEventListener('click', () => {
+              // Parse mock data for simplicity
+              if (text.toLowerCase().includes('ritual')) {
+                const lines = text.split('\n').filter(l => l.trim());
+                const name = lines[0]?.replace(/[#*]/g, '') || 'Forced Ritual';
+                const success = AelarAgent.canonizeRitual(name, "Daily Chore", activeFacet.color_name, text);
+                if (success) {
+                  alert('Ritual successfully canonized into Chapter 3 of your Google Doc liturgy!');
+                  canonBtn.textContent = '✅ Canonized';
+                  canonBtn.disabled = true;
+                }
+              } else {
+                const success = AelarAgent.canonizePrayer(text);
+                if (success) {
+                  alert('Prayer successfully canonized into Chapter 2 of your Google Doc liturgy!');
+                  canonBtn.textContent = '✅ Canonized';
+                  canonBtn.disabled = true;
+                }
+              }
+            });
+            msgDiv.querySelector('.msg-bubble').appendChild(canonBtn);
+          }
+        }
+
+        chatStream.appendChild(msgDiv);
+        chatStream.scrollTop = chatStream.scrollHeight;
+      };
+
+      const handleSendMessage = async () => {
+        const text = chatInput.value.trim();
+        if (!text) return;
+
+        if (!SettingsStore.hasGeminiApiKey()) {
+          alert('Please configure your Gemini API Key in settings before talking to Aelar.');
+          btnOpenSettings.click();
+          return;
+        }
+
+        appendMessage(text, 'user');
+        chatInput.value = '';
+
+        // Show a beautiful floating typing bubble
+        const typingIndicator = document.createElement('div');
+        typingIndicator.className = 'aelar-msg message typing';
+        typingIndicator.innerHTML = `<div class="msg-bubble"><p>Aelar is reflecting...</p></div>`;
+        chatStream.appendChild(typingIndicator);
+        chatStream.scrollTop = chatStream.scrollHeight;
+
+        try {
+          const reply = await AelarAgent.chat(text);
+          typingIndicator.remove();
+          appendMessage(reply, 'aelar');
+        } catch (err) {
+          typingIndicator.remove();
+          appendMessage(`An error occurred: ${err.message}`, 'system');
+        }
+      };
+
+      btnSend.addEventListener('click', handleSendMessage);
+      chatInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleSendMessage();
+      });
+
+      // 4. Forge Ritual Submission
+      btnSubmitRitual.addEventListener('click', async () => {
+        const task = document.getElementById('input-ritual-task').value.trim();
+        const inertia = document.getElementById('input-ritual-inertia').value.trim();
+
+        if (!task || !inertia) {
+          alert('Please fill out both the task and energy level fields.');
+          return;
+        }
+
+        if (!SettingsStore.hasGeminiApiKey()) {
+          alert('Please configure your Gemini API Key in settings first.');
+          ritualModal.classList.add('hidden');
+          btnOpenSettings.click();
+          return;
+        }
+
+        ritualModal.classList.add('hidden');
+        
+        // Print user intent
+        appendMessage(`I am attempting to "${task}" but am feeling "${inertia}". Aelar, guide me.`, 'user');
+
+        const typingIndicator = document.createElement('div');
+        typingIndicator.className = 'aelar-msg message typing';
+        typingIndicator.innerHTML = `<div class="msg-bubble"><p>Aelar is mapping correspondences...</p></div>`;
+        chatStream.appendChild(typingIndicator);
+        chatStream.scrollTop = chatStream.scrollHeight;
+
+        try {
+          const reply = await AelarAgent.generateTargetRitual(task, inertia);
+          typingIndicator.remove();
+          appendMessage(reply, 'aelar');
+        } catch (err) {
+          typingIndicator.remove();
+          appendMessage(`An error occurred: ${err.message}`, 'system');
+        }
+      });
+
+      // 5. Therapy Selection Handlers
+      document.querySelectorAll('.therapy-sel-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const skillId = e.target.getAttribute('data-skill-id');
+          const skill = THERAPY_SKILLS.find(s => s.id === skillId);
+          if (!skill) return;
+
+          therapyModal.classList.add('hidden');
+
+          if (!SettingsStore.hasGeminiApiKey()) {
+            btnOpenSettings.click();
+            return;
+          }
+
+          appendMessage(`I would like to co-create a session around the ${skill.name} distress skill.`, 'user');
+
+          const typingIndicator = document.createElement('div');
+          typingIndicator.className = 'aelar-msg message typing';
+          typingIndicator.innerHTML = `<div class="msg-bubble"><p>Aelar is preparing Wise Mind guide...</p></div>`;
+          chatStream.appendChild(typingIndicator);
+          chatStream.scrollTop = chatStream.scrollHeight;
+
+          try {
+            const prompt = `Let's begin a collaborative therapy exercise using the ${skill.name} (${skill.category}). Explain the first step and ask me to walk through it with you, tying it to my current cosmology if it fits today's aspect (${activeFacet.archetype}).`;
+            const reply = await AelarAgent.chat(prompt);
+            typingIndicator.remove();
+            appendMessage(reply, 'aelar');
+          } catch (err) {
+            typingIndicator.remove();
+            appendMessage(`An error occurred: ${err.message}`, 'system');
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

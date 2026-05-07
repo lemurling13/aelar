@@ -1,0 +1,11 @@
+{
+  "name": "aelar",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Aelar - Cosmology Companion Agent",
+  "main": "index.html",
+  "dependencies": {
+    "@google-cloud/local-auth": "^3.0.1",
+    "googleapis": "^144.0.0"
+  }
+}
